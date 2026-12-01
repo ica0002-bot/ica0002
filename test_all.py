@@ -40,12 +40,6 @@ db_servers = {
     'services': [],
 }
 
-dns_servers = {
-    'bind_metrics': [],
-    'process_sockets': [],
-    'services': [],
-}
-
 grafana_servers = {
     'files': [],
 }
@@ -66,7 +60,7 @@ web_servers = {
     'services': [],
 }
 
-lab = int(os.environ.get('LAB', 13))
+lab = int(os.environ.get('LAB', 14))
 
 if lab == 2:
     web_servers['files'].append('/usr/bin/nginx:::')
@@ -111,9 +105,6 @@ if 11 >= lab >= 4:
 if lab >= 5:
     repo['files'].append('roles/bind/tasks/main.yaml')  # 5.2
 
-    dns_servers['process_sockets'].append('named@tcp://__ip__:53')  # 5.2
-    dns_servers['services'].append('bind9')  # 5.2
-
 if 11 >= lab >= 5:
     web_servers['file_patterns_missing'].append('/etc/uwsgi/apps-enabled/agama.ini:192.168.4')  # 5.7
 
@@ -146,13 +137,6 @@ if lab >= 7:
     db_servers['mysql_metrics'].append('mysql_up 1')  # 7.1
     db_servers['process_sockets'].append('prometheus-mysqld-exporter@tcp://0.0.0.0:9104')  # 7.1
     db_servers['services'].append('prometheus-mysqld-exporter')  # 7.1
-
-    dns_servers['bind_metrics'].append('bind_up 1')  # 7.2
-    dns_servers['process_sockets'] += [
-        'named@tcp://127.0.0.1:8053',  # 7.2
-        'prometheus-bind-exporter@tcp://0.0.0.0:9119',  # 7.2
-    ]
-    dns_servers['services'].append('prometheus-bind-exporter')  # 7.2
 
     prometheus_servers['nginx_metrics'].append('nginx_up 1')  # 7.3
     prometheus_servers['process_sockets'] += [
@@ -425,20 +409,29 @@ if lab >= 12:
 
 if lab >= 5:
     @pytest.mark.parametrize('host', get_hosts('dns_servers'))
-    @pytest.mark.parametrize('service', sorted(set(dns_servers['services'])))
-    def test_dns_service_is_running_and_enabled(host, service):
-        assert_service_is_running_and_enabled(host, service)
+    def test_bind_is_running_and_enabled(host):
+        assert_service_is_running_and_enabled(host, 'bind9')  # 5.2
 
     @pytest.mark.parametrize('host', get_hosts('dns_servers'))
-    @pytest.mark.parametrize('process_socket', sorted(set(dns_servers['process_sockets'])))
-    def test_dns_service_is_listening(host, process_socket):
-        assert_process_is_listening(host, process_socket)
+    def test_bind_is_listening(host):
+        assert_process_is_listening(host, 'named@tcp://__ip__:53')  # 5.2
 
 if lab >= 7:
     @pytest.mark.parametrize('host', get_hosts('dns_servers'))
-    @pytest.mark.parametrize('metric', sorted(set(dns_servers['bind_metrics'])))
-    def test_bind_metric_exposed(host, metric):
-        assert_web_page_has_content(host, 'http://localhost:9119/metrics', metric)
+    def test_bind_stats_are_exposed(host):
+        assert_process_is_listening(host, 'named@tcp://127.0.0.1:8053')  # 7.2
+
+    @pytest.mark.parametrize('host', get_hosts('dns_servers'))
+    def test_bind_exporter_is_running_and_enabled(host):
+        assert_service_is_running_and_enabled(host, 'prometheus-bind-exporter')  # 7.2
+
+    @pytest.mark.parametrize('host', get_hosts('dns_servers'))
+    def test_bind_exporter_is_listening(host):
+        assert_process_is_listening(host, 'prometheus-bind-exporter@tcp://0.0.0.0:9119')  # 7.2
+
+    @pytest.mark.parametrize('host', get_hosts('dns_servers'))
+    def test_bind_up_metric_is_1(host):
+        assert_web_page_has_content(host, 'http://localhost:9119/metrics', 'bind_up 1')  # 7.2
 
 
 #
@@ -477,7 +470,7 @@ if lab >= 7:
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_bind_exists(host):
-        assert_prometheus_target_exists(host, 'bind')  # 7.2
+        assert_prometheus_target_exists(host, 'bind', 1 if lab < 14 else 2)  # 7.2
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_mysql_exists(host):
