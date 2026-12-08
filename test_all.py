@@ -60,7 +60,7 @@ web_servers = {
     'services': [],
 }
 
-lab = int(os.environ.get('LAB', 14))
+lab = int(os.environ.get('LAB', 15))
 
 if lab == 2:
     web_servers['files'].append('/usr/bin/nginx:::')
@@ -460,7 +460,7 @@ if lab >= 6:
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_node_exists(host):
-        assert_prometheus_target_exists(host, 'node', 2)  # 6.2, 6.4
+        assert_prometheus_target_exists(host, 'node', 2 if lab < 15 else 3)  # 6.2, 6.4
 
 if lab >= 7:
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
@@ -470,7 +470,7 @@ if lab >= 7:
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_bind_exists(host):
-        assert_prometheus_target_exists(host, 'bind', 1 if lab < 14 else 2)  # 7.2
+        assert_prometheus_target_exists(host, 'bind', 1 if lab < 14 else 2 if lab < 15 else 3)  # 7.2
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_mysql_exists(host):
@@ -478,12 +478,12 @@ if lab >= 7:
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_nginx_exists(host):
-        assert_prometheus_target_exists(host, 'nginx', 2)  # 7.3
+        assert_prometheus_target_exists(host, 'nginx', 2 if lab < 15 else 1)  # 7.3
 
 if lab >= 8:
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_alloy_exists(host):
-        assert_prometheus_target_exists(host, 'alloy', 2)  # 8.4
+        assert_prometheus_target_exists(host, 'alloy', 2 if lab < 15 else 3)  # 8.4
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_loki_exists(host):
