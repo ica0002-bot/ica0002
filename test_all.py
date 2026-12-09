@@ -478,7 +478,7 @@ if lab >= 7:
 
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
     def test_prometheus_target_nginx_exists(host):
-        assert_prometheus_target_exists(host, 'nginx', 2 if lab < 15 else 1)  # 7.3
+        assert_prometheus_target_exists(host, 'nginx', 2 if lab < 15 else 3)  # 7.3
 
 if lab >= 8:
     @pytest.mark.parametrize('host', get_hosts('prometheus_servers'))
