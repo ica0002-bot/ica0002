@@ -67,7 +67,10 @@ if lab == 2:
     web_servers['html_patterns'].append('Welcome to nginx!')  # 2.4
 
 if lab >= 2:
-    repo['files'].append('roles/nginx/tasks/main.yaml')  # 2.4
+    repo['files'] += [
+        'roles/nginx/tasks/main.yaml',  # 2.4
+        'run-tests.sh',  # 2.5
+    ]
 
 if lab == 3:
     repo['files'] += [
@@ -195,6 +198,13 @@ if lab >= 13:
     repo['files'] += [
         'roles/haproxy/tasks/main.yaml',
         'roles/keepalived/tasks/main.yaml',
+    ]
+
+if lab >= 15:
+    repo['files'] += [
+        'name.txt',
+        'pre-exam.sh',
+        'pre_exam.txt',
     ]
 
 
