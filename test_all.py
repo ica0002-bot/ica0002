@@ -671,11 +671,12 @@ if 11 >= lab >= 3:
     def test_uwsgi_is_listening(host):
         assert_process_is_listening(host, 'uwsgi@tcp://127.0.0.1:5000')  # 3.3
 
-if 12 >= lab >= 2:
+if lab >= 2:
     @pytest.mark.parametrize('host', get_hosts('web_servers'))
     @pytest.mark.parametrize('content', sorted(set(web_servers['html_patterns'])))
     def test_web_server_html_content(host, content):
-        assert_web_page_has_content(host, 'http://localhost', content)
+        url = 'http://localhost:88' if lab >= 12 else 'http://localhost'
+        assert_web_page_has_content(host, url, content)
 
 if 11 >= lab >= 5:
     @pytest.mark.parametrize('host', get_hosts('web_servers'))
@@ -754,11 +755,6 @@ if lab >= 13:
     @pytest.mark.parametrize('host', get_hosts('web_servers'))
     def test_keepalived_up_metric_is_1(host):
         assert_web_page_has_content(host, 'http://localhost:9165/metrics', 'keepalived_up 1')  # 13.5
-
-    @pytest.mark.parametrize('host', get_hosts('web_servers'))
-    @pytest.mark.parametrize('content', sorted(set(web_servers['html_patterns'])))
-    def test_web_server_html_content(host, content):
-        assert_web_page_has_content(host, 'http://localhost:88', content)
 
 
 #
